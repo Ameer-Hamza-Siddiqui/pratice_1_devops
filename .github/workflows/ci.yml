@@ -1,0 +1,32 @@
+name: SkillSwap MERN CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker build -t skillswap-server ./server
+
+      - name: Build frontend image
+        run: docker build -t skillswap-client ./client
+
+      - name: Start Docker Compose
+        run: docker compose up -d --build
+
+      - name: Test backend
+        run: |
+          sleep 15
+          curl -f http://localhost:5000/
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
